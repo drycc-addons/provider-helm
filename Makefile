@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-DRYCC_REGISTRY ?= registry.drycc.cc
+DRYCC_REGISTRY ?= registry.mxcdp.com
 REGISTRY ?= $(DRYCC_REGISTRY)
 
 CHART_VERSION ?= 1.0.0

@@ -50,7 +50,7 @@ and no controllers. Top-level `values.yaml` keys map 1:1 to the target CR's
 Crossplane Composition
       │  creates helm.m.crossplane.io/v1beta1 Release
       ▼
-helm Release  ──pull──►  oci://registry.drycc.cc/charts/<name>:<version>
+helm Release  ──pull──►  oci://registry.mxcdp.com/charts/<name>:<version>
       │                   (addon chart)
       ▼
 helm template  ──renders──►  one <Kind> CR (e.g. ValkeyCluster)
@@ -111,7 +111,7 @@ charts/
 Per-instance addon charts. Each chart renders a single Kubernetes resource (a CR, a
 StatefulSet, etc.) and is consumed by the Crossplane Helm Provider.
 
-**Distribution**: OCI Registry (`oci://registry.drycc.cc/charts`)
+**Distribution**: OCI Registry (`oci://registry.mxcdp.com/charts`)
 
 **Consumed by**: Crossplane `helm.m.crossplane.io/v1beta1 Release`
 
@@ -119,7 +119,7 @@ StatefulSet, etc.) and is consumed by the Crossplane Helm Provider.
 forProvider:
   chart:
     name: valkey
-    repository: oci://registry.drycc.cc/charts
+    repository: oci://registry.mxcdp.com/charts
     version: "0.1.0"
 ```
 
