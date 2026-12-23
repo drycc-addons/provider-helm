@@ -13,6 +13,7 @@ metadata:
   labels:
     app.kubernetes.io/name: {{ $addonName }}
     app.kubernetes.io/component: crossplane-xrd
+    app.kubernetes.io/instance: drycc-addons-provider-helm
 spec:
   group: addons.drycc.cc
   scope: Namespaced

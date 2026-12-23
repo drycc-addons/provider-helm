@@ -79,6 +79,11 @@ class CatalogRenderTest(unittest.TestCase):
                 })
                 xrd = one(resources, "CompositeResourceDefinition", f"{plural}.addons.drycc.cc")
                 self.assertEqual(xrd["spec"]["scope"], "Namespaced")
+                self.assertEqual(xrd["metadata"]["labels"], {
+                    "app.kubernetes.io/name": addon,
+                    "app.kubernetes.io/component": "crossplane-xrd",
+                    "app.kubernetes.io/instance": "drycc-addons-provider-helm",
+                })
                 self.assertEqual(xrd["spec"]["names"], {"kind": kind, "plural": plural})
                 composition_name = compositions[kind]["metadata"]["name"]
                 self.assertEqual(xrd["spec"]["defaultCompositionRef"]["name"], composition_name)

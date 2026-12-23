@@ -7,7 +7,7 @@ steps:
   image: alpine/git
   commands:
   - git clone --no-checkout https://github.com/drycc-addons/api ../api
-  - git -C ../api checkout de5415c7ee18d88e65df3d2f123e24821a8e0ea4
+  - git -C ../api checkout b9285626e16782a11f92d26af5ee7dd0ceb36d2f
   - git clone --no-checkout https://github.com/drycc-addons/runtime ../runtime
   - git -C ../runtime checkout 535fa10d690b3ba8b9eb2945cbe33c3ac40cf22a
 - name: e2e-linux
