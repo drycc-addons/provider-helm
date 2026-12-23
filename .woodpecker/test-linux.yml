@@ -7,7 +7,7 @@ steps:
   image: alpine/git
   commands:
   - git clone --no-checkout https://github.com/drycc-addons/api ../api
-  - git -C ../api checkout b9285626e16782a11f92d26af5ee7dd0ceb36d2f
+  - git -C ../api checkout 52d33170e2cea6b1454dc7b08af7c13aa37ba496
 - name: test-linux
   image: bash
   commands:
