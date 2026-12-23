@@ -1,0 +1,10 @@
+addon: generic
+instance:
+  image: {repository: docker.io/library/nginx, tag: stable-alpine}
+  healthCheck:
+    readiness:
+      exec:
+        command: ["true"]
+      httpGet:
+        path: /healthz
+        port: 8080

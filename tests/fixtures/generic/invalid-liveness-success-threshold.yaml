@@ -1,0 +1,8 @@
+addon: generic
+instance:
+  image: {repository: docker.io/library/nginx, tag: stable-alpine}
+  healthCheck:
+    liveness:
+      exec:
+        command: ["true"]
+      successThreshold: 2

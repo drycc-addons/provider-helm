@@ -1,5 +1,6 @@
 {{- if and (eq .Values.addon "generic") (kindIs "map" .Values.instance) }}
 {{- $values := include "generic.values" . | fromYaml }}
+{{- include "generic.validate" $values -}}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -25,8 +26,8 @@ spec:
       {{- end }}
       containers:
         - name: app
-          image: {{ printf "%s:%s" $values.image.repository $values.image.tag }}
-          imagePullPolicy: {{ $values.imagePullPolicy }}
+          image: {{ printf "%s:%s" $values.image.repository $values.image.tag | quote }}
+          imagePullPolicy: {{ $values.imagePullPolicy | quote }}
           {{- with $values.command }}
           command:
             {{- toYaml . | nindent 12 }}
@@ -76,6 +77,6 @@ spec:
         {{- end }}
         resources:
           requests:
-            storage: {{ $values.persistence.size }}
+            storage: {{ $values.persistence.size | quote }}
   {{- end }}
 {{- end }}

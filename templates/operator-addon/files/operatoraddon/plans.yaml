@@ -4,5 +4,5 @@
   overrides:
     replicas: 1
     workloadType: StatefulSet
-  allowCreate: [config, tls.enabled]
-  allowUpdate: [config, tls.enabled]
+  allowCreate: [config]
+  allowUpdate: [config]

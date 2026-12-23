@@ -1,0 +1,16 @@
+addon: generic
+instance:
+  image:
+    repository: "docker.io/library/nginx\n---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: injected-repository\n  namespace: kube-system"
+    tag: "stable-alpine\r\n---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: injected-tag\n  namespace: kube-system"
+  ports:
+    - containerPort: 8080
+  service:
+    ports:
+      - port: 8080
+        name: "http\n---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: injected-port\n  namespace: kube-system"
+  persistence:
+    enabled: true
+    size: "1Gi\n---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: injected-quantity\n  namespace: kube-system"
+    storageClassName: ""
+    mountPath: /data

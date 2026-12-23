@@ -1,6 +1,18 @@
 import unittest
 
-from chart_harness import by_kind, load_class, merge_instance, one, render, template
+import yaml
+
+from chart_harness import (
+    ROOT,
+    by_kind,
+    documents,
+    load_class,
+    merge_instance,
+    one,
+    render,
+    template,
+    validation_errors,
+)
 
 
 CATALOG_KINDS = {
@@ -19,6 +31,15 @@ FORBIDDEN_INSTANCE_KINDS = CATALOG_KINDS | {
     "Role",
     "RoleBinding",
 }
+FIXTURES = ROOT / "tests" / "fixtures"
+
+
+def fixture(path):
+    return yaml.safe_load((FIXTURES / path).read_text(encoding="utf-8"))
+
+
+def error_path(error):
+    return ".".join(str(part) for part in error.absolute_path)
 
 
 class CatalogRenderTest(unittest.TestCase):
@@ -156,6 +177,99 @@ class CatalogRenderTest(unittest.TestCase):
                     }])
 
 
+class GenericSchemaTest(unittest.TestCase):
+    def test_minimal_valid_fixture_renders_with_optional_fields_omitted(self):
+        values = fixture("generic/minimal-valid.yaml")
+        schema = load_class("generic")["schema"]
+        self.assertEqual(validation_errors(schema, values["instance"]), [])
+
+        resources = render(values)
+        self.assertEqual(len(resources), 3)
+        self.assertEqual({item["kind"] for item in resources}, {"StatefulSet", "Service", "Secret"})
+        self.assertEqual({item["metadata"]["namespace"] for item in resources}, {"application"})
+        workload = one(resources, "StatefulSet", "sample-generic")
+        container = workload["spec"]["template"]["spec"]["containers"][0]
+        self.assertEqual(container["ports"], [{"containerPort": 8080}])
+        self.assertEqual(container["livenessProbe"]["successThreshold"], 1)
+        self.assertEqual(container["readinessProbe"]["successThreshold"], 2)
+        service = one(resources, "Service", "sample-generic")
+        self.assertEqual(service["spec"]["ports"], [{"port": 8080, "protocol": "TCP"}])
+        claim = workload["spec"]["volumeClaimTemplates"][0]
+        self.assertEqual(claim["spec"]["resources"]["requests"]["storage"], "1Gi")
+
+    def test_invalid_schema_fixtures_are_rejected(self):
+        schema = load_class("generic")["schema"]
+        cases = {
+            "invalid-container-port.yaml": "ports.0",
+            "invalid-service-port.yaml": "service.ports.0",
+            "invalid-service-ports-empty.yaml": "service.ports",
+            "invalid-liveness-success-threshold.yaml": "healthCheck.liveness.successThreshold",
+            "invalid-readiness-success-threshold.yaml": "healthCheck.readiness.successThreshold",
+        }
+        for filename, expected_path in cases.items():
+            with self.subTest(fixture=filename):
+                values = fixture(f"generic/{filename}")
+                paths = {error_path(error) for error in validation_errors(schema, values["instance"])}
+                self.assertIn(expected_path, paths)
+
+    def test_adversarial_scalars_are_rejected_by_schema(self):
+        values = fixture("generic/adversarial-scalars.yaml")
+        instance = values["instance"]
+        schema = load_class("generic")["schema"]
+        paths = {error_path(error) for error in validation_errors(schema, instance)}
+        self.assertTrue({
+            "image.repository",
+            "image.tag",
+            "persistence.size",
+            "service.ports.0.name",
+        }.issubset(paths), paths)
+
+    def test_adversarial_scalars_cannot_inject_documents(self):
+        values = fixture("generic/adversarial-scalars.yaml")
+        instance = values["instance"]
+        result = template(values)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        resources = documents(result)
+        self.assertEqual(len(resources), 3)
+        self.assertEqual({item["kind"] for item in resources}, {"StatefulSet", "Service", "Secret"})
+        self.assertEqual({item["metadata"]["namespace"] for item in resources}, {"application"})
+        self.assertEqual(
+            {item["metadata"]["name"] for item in resources},
+            {"sample-generic", "sample-connection"},
+        )
+        workload = one(resources, "StatefulSet", "sample-generic")
+        container = workload["spec"]["template"]["spec"]["containers"][0]
+        self.assertEqual(
+            container["image"],
+            f"{instance['image']['repository']}:{instance['image']['tag']}",
+        )
+        claim = workload["spec"]["volumeClaimTemplates"][0]
+        self.assertEqual(
+            claim["spec"]["resources"]["requests"]["storage"],
+            instance["persistence"]["size"],
+        )
+        service = one(resources, "Service", "sample-generic")
+        self.assertEqual(service["spec"]["ports"][0]["name"], instance["service"]["ports"][0]["name"])
+
+    def test_invalid_render_fixtures_fail_closed(self):
+        cases = {
+            "invalid-container-port.yaml": "containerPort is required",
+            "invalid-service-port.yaml": "service port is required",
+            "invalid-service-ports-empty.yaml": "service.ports must contain at least one port",
+            "invalid-probe-no-handler.yaml": (
+                "liveness probe must define exactly one of exec, httpGet, tcpSocket"
+            ),
+            "invalid-probe-multiple-handlers.yaml": (
+                "readiness probe must define exactly one of exec, httpGet, tcpSocket"
+            ),
+        }
+        for filename, message in cases.items():
+            with self.subTest(fixture=filename):
+                result = template(fixture(f"generic/{filename}"))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+
+
 class InstanceRenderTest(unittest.TestCase):
     def generic_values(self):
         return {
@@ -225,10 +339,16 @@ class InstanceRenderTest(unittest.TestCase):
             for plan in declaration["plans"]:
                 with self.subTest(addon=addon, plan=plan["name"]):
                     if addon == "generic":
-                        parameters = self.generic_values()["instance"]
                         parameters = {
-                            key: value for key, value in parameters.items()
-                            if key in {"image", "ports", "service", "replicas", "env"}
+                            "image": {"repository": "docker.io/valkey/valkey", "tag": "8-alpine"},
+                            "env": {"LOG_LEVEL": "info"},
+                            "ports": [{"containerPort": 6379, "name": "valkey", "protocol": "TCP"}],
+                            "service": {"ports": [{
+                                "port": 6379,
+                                "targetPort": 6379,
+                                "name": "valkey",
+                                "protocol": "TCP",
+                            }]},
                         }
                     else:
                         parameters = {
@@ -240,7 +360,67 @@ class InstanceRenderTest(unittest.TestCase):
                         "addon": addon,
                         "instance": merge_instance(plan, parameters),
                     })
-                    self.assertTrue(resources)
+                    self.assertEqual(
+                        {item["metadata"]["namespace"] for item in resources},
+                        {"application"},
+                    )
+                    if addon == "generic":
+                        self.assert_generic_plan(resources, plan, parameters)
+                    else:
+                        self.assert_valkey_plan(resources, plan)
+
+    def assert_generic_plan(self, resources, plan, parameters):
+        self.assertEqual({item["kind"] for item in resources}, {"StatefulSet", "Service", "Secret"})
+        workload = one(resources, "StatefulSet", "sample-generic")
+        self.assertEqual(workload["spec"]["replicas"], plan["defaults"]["replicas"])
+        container = workload["spec"]["template"]["spec"]["containers"][0]
+        self.assertEqual(container["image"], "docker.io/valkey/valkey:8-alpine")
+        self.assertEqual(container["env"], [{"name": "LOG_LEVEL", "value": "info"}])
+        self.assertEqual(container["ports"], parameters["ports"])
+        self.assertEqual(container["resources"], plan["overrides"]["resources"])
+        service = one(resources, "Service", "sample-generic")
+        self.assertEqual(service["spec"]["type"], "ClusterIP")
+        self.assertEqual(service["spec"]["ports"], parameters["service"]["ports"])
+        persistence = plan["defaults"]["persistence"]
+        if persistence["enabled"]:
+            claims = workload["spec"]["volumeClaimTemplates"]
+            self.assertEqual(len(claims), 1)
+            self.assertEqual(
+                claims[0]["spec"]["resources"]["requests"]["storage"],
+                persistence["size"],
+            )
+            self.assertEqual(
+                container["volumeMounts"],
+                [{"name": "data", "mountPath": persistence["mountPath"]}],
+            )
+        else:
+            self.assertNotIn("volumeClaimTemplates", workload["spec"])
+            self.assertNotIn("volumeMounts", container)
+        secret = one(resources, "Secret", "sample-connection")
+        self.assertEqual(secret["stringData"], {
+            "host": "sample-generic.application.svc",
+            "port": "6379",
+            "containerPort": "6379",
+        })
+
+    def assert_valkey_plan(self, resources, plan):
+        self.assertEqual({item["kind"] for item in resources}, {"ValkeyCluster", "Secret"})
+        cluster = one(resources, "ValkeyCluster", "sample")
+        overrides = plan["overrides"]
+        self.assertEqual(cluster["spec"]["shards"], overrides["shards"])
+        self.assertEqual(cluster["spec"]["replicas"], overrides["replicas"])
+        self.assertEqual(cluster["spec"]["workloadType"], "StatefulSet")
+        self.assertEqual(cluster["spec"]["resources"], overrides["resources"])
+        self.assertEqual(cluster["spec"]["persistence"]["size"], overrides["persistence"]["size"])
+        self.assertEqual(cluster["spec"]["persistence"]["reclaimPolicy"], "Retain")
+        self.assertEqual(cluster["spec"]["exporter"]["enabled"], overrides["exporter"]["enabled"])
+        self.assertEqual(cluster["spec"]["config"], {"maxmemory-policy": "allkeys-lru"})
+        self.assertNotIn("tls", cluster["spec"])
+        secret = one(resources, "Secret", "sample-connection")
+        self.assertEqual(secret["stringData"], {
+            "host": "valkey-sample.application.svc",
+            "port": "6379",
+        })
 
     def test_unsupported_addon_and_non_object_instance_fail(self):
         unsupported = template({"addon": "missing"})

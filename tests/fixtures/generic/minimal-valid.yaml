@@ -1,0 +1,25 @@
+addon: generic
+instance:
+  image:
+    repository: docker.io/library/nginx
+    tag: stable-alpine
+  ports:
+    - containerPort: 8080
+  service:
+    ports:
+      - port: 8080
+  healthCheck:
+    liveness:
+      httpGet:
+        path: /healthz
+        port: 8080
+      successThreshold: 1
+    readiness:
+      exec:
+        command: ["true"]
+      successThreshold: 2
+  persistence:
+    enabled: true
+    size: 1Gi
+    storageClassName: ""
+    mountPath: /data

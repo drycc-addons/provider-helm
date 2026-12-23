@@ -238,8 +238,10 @@ resource = {
 }
 json.dump(resource, sys.stdout)
 PY
+valkey_image=docker.io/valkey/valkey:8-alpine
+podman pull "$valkey_image"
 podman save --format docker-archive -o "$tmpdir/valkey-image.tar" \
-  docker.io/valkey/valkey:8-alpine
+  "$valkey_image"
 kind load image-archive "$tmpdir/valkey-image.tar" --name "$cluster_name" >/dev/null
 kubectl --context "$context" apply -f "$tmpdir/generic-xr.yaml" >/dev/null
 kubectl --context "$context" wait --for=condition=Ready --timeout="$xr_ready_timeout" \

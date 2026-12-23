@@ -4,5 +4,3 @@ instance:
   workloadType: StatefulSet
   config:
     maxmemory-policy: allkeys-lru
-  tls:
-    enabled: false

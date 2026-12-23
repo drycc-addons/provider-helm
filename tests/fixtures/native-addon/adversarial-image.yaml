@@ -1,0 +1,10 @@
+addon: nativeaddon
+instance:
+  image:
+    repository: "docker.io/library/nginx\n---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: injected-native-repository\n  namespace: kube-system"
+    tag: "stable-alpine\n---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: injected-native-tag\n  namespace: kube-system"
+  replicas: 1
+  env:
+    LOG_LEVEL: info
+  service:
+    type: ClusterIP

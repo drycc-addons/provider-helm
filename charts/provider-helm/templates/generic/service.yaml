@@ -9,13 +9,17 @@ metadata:
   labels:
     {{- include "generic.labels" . | nindent 4 }}
 spec:
-  type: {{ $values.service.type }}
+  type: {{ $values.service.type | quote }}
   ports:
     {{- range $values.service.ports }}
     - port: {{ .port }}
-      targetPort: {{ .targetPort }}
-      protocol: {{ .protocol | default "TCP" }}
-      name: {{ .name }}
+      {{- with .targetPort }}
+      targetPort: {{ . }}
+      {{- end }}
+      protocol: {{ .protocol | default "TCP" | quote }}
+      {{- with .name }}
+      name: {{ . | quote }}
+      {{- end }}
     {{- end }}
   selector:
     app.kubernetes.io/instance: {{ .Release.Name }}

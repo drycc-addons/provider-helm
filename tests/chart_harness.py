@@ -1,11 +1,13 @@
 import copy
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 import yaml
+from jsonschema import Draft202012Validator
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,11 +16,11 @@ API_ROOT = Path(os.environ.get("ADDON_API_ROOT", ROOT.parent / "api"))
 TEST_PYTHON = sys.executable
 
 
-def run_helm(arguments, values=None):
+def run_helm(arguments, values=None, chart=CHART):
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         command = ["helm", *arguments]
-        command = [str(CHART) if argument == "{chart}" else argument for argument in command]
+        command = [str(chart) if argument == "{chart}" else argument for argument in command]
         if values is not None:
             values_file = root / "values.yaml"
             values_file.write_text(yaml.safe_dump(values), encoding="utf-8")
@@ -40,7 +42,7 @@ def run_helm(arguments, values=None):
         )
 
 
-def template(values=None, name="sample", namespace="application"):
+def template(values=None, name="sample", namespace="application", chart=CHART):
     return run_helm(
         [
             "template",
@@ -50,6 +52,7 @@ def template(values=None, name="sample", namespace="application"):
             namespace,
         ],
         values,
+        chart,
     )
 
 
@@ -61,6 +64,35 @@ def documents(result):
 
 def render(values=None, name="sample", namespace="application"):
     return documents(template(values, name, namespace))
+
+
+def development_template(addon, values=None, name="sample", namespace="application"):
+    with tempfile.TemporaryDirectory() as directory:
+        chart = Path(directory) / "provider-helm"
+        shutil.copytree(CHART, chart)
+        shutil.rmtree(chart / "files")
+        template_root = ROOT / "templates" / addon
+        shutil.copytree(template_root / "files", chart / "files")
+        class_directories = [path for path in (chart / "files").iterdir() if path.is_dir()]
+        if len(class_directories) != 1:
+            raise AssertionError(f"expected one development class, got {class_directories}")
+        shutil.copytree(
+            template_root / "instance",
+            chart / "templates" / class_directories[0].name,
+        )
+        return template(values, name, namespace, chart)
+
+
+def development_render(addon, values=None, name="sample", namespace="application"):
+    return documents(development_template(addon, values, name, namespace))
+
+
+def validation_errors(schema, instance):
+    validator = Draft202012Validator({"type": "object", "properties": schema})
+    return sorted(
+        validator.iter_errors(instance),
+        key=lambda error: [str(part) for part in error.absolute_path],
+    )
 
 
 def by_kind(resources, kind):

@@ -7,9 +7,3 @@ config:
   x-kubernetes-validations:
     - rule: self.all(key, key.size() <= 63)
       message: map keys must be at most 63 characters
-tls:
-  type: object
-  maxProperties: 1
-  properties:
-    enabled:
-      type: boolean

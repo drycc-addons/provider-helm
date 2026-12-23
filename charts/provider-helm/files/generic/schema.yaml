@@ -12,10 +12,12 @@ image:
       type: string
       minLength: 1
       maxLength: 512
+      pattern: '^([a-z0-9]+([.-][a-z0-9]+)*(:[0-9]{1,5})?/)?([a-z0-9]+(([._]|__|-+)[a-z0-9]+)*)(/[a-z0-9]+(([._]|__|-+)[a-z0-9]+)*)*$'
     tag:
       type: string
       minLength: 1
-      maxLength: 256
+      maxLength: 128
+      pattern: '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'
 command:
   type: array
   maxItems: 20
@@ -43,6 +45,7 @@ ports:
   items:
     type: object
     maxProperties: 3
+    required: [containerPort]
     properties:
       containerPort:
         type: integer
@@ -51,7 +54,8 @@ ports:
       name:
         type: string
         minLength: 1
-        maxLength: 63
+        maxLength: 15
+        pattern: '^[a-z]([a-z0-9]|-[a-z0-9])*$'
       protocol:
         type: string
         maxLength: 4
@@ -63,13 +67,15 @@ healthCheck:
     liveness:
       type: object
       maxProperties: 9
-      properties: &probe-properties
+      properties:
         exec:
           type: object
           maxProperties: 1
+          required: [command]
           properties:
             command:
               type: array
+              minItems: 1
               maxItems: 20
               items:
                 type: string
@@ -77,6 +83,7 @@ healthCheck:
         httpGet:
           type: object
           maxProperties: 4
+          required: [port]
           properties:
             host:
               type: string
@@ -95,6 +102,78 @@ healthCheck:
         tcpSocket:
           type: object
           maxProperties: 2
+          required: [port]
+          properties:
+            host:
+              type: string
+              maxLength: 253
+            port:
+              type: integer
+              minimum: 1
+              maximum: 65535
+        initialDelaySeconds:
+          type: integer
+          minimum: 0
+          maximum: 86400
+        periodSeconds:
+          type: integer
+          minimum: 1
+          maximum: 3600
+        timeoutSeconds:
+          type: integer
+          minimum: 1
+          maximum: 3600
+        successThreshold:
+          type: integer
+          minimum: 1
+          maximum: 1
+        failureThreshold:
+          type: integer
+          minimum: 1
+          maximum: 10
+        terminationGracePeriodSeconds:
+          type: integer
+          minimum: 0
+          maximum: 86400
+    readiness:
+      type: object
+      maxProperties: 9
+      properties:
+        exec:
+          type: object
+          maxProperties: 1
+          required: [command]
+          properties:
+            command:
+              type: array
+              minItems: 1
+              maxItems: 20
+              items:
+                type: string
+                maxLength: 1024
+        httpGet:
+          type: object
+          maxProperties: 4
+          required: [port]
+          properties:
+            host:
+              type: string
+              maxLength: 253
+            path:
+              type: string
+              maxLength: 2048
+            port:
+              type: integer
+              minimum: 1
+              maximum: 65535
+            scheme:
+              type: string
+              maxLength: 5
+              enum: [HTTP, HTTPS]
+        tcpSocket:
+          type: object
+          maxProperties: 2
+          required: [port]
           properties:
             host:
               type: string
@@ -127,20 +206,18 @@ healthCheck:
           type: integer
           minimum: 0
           maximum: 86400
-    readiness:
-      type: object
-      maxProperties: 9
-      properties: *probe-properties
 service:
   type: object
   maxProperties: 1
   properties:
     ports:
       type: array
+      minItems: 1
       maxItems: 10
       items:
         type: object
         maxProperties: 4
+        required: [port]
         properties:
           port:
             type: integer
@@ -153,7 +230,8 @@ service:
           name:
             type: string
             minLength: 1
-            maxLength: 63
+            maxLength: 15
+            pattern: '^[a-z]([a-z0-9]|-[a-z0-9])*$'
           protocol:
             type: string
             maxLength: 4
@@ -168,11 +246,13 @@ persistence:
       type: string
       minLength: 1
       maxLength: 64
+      pattern: '^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkKMGTPE]|([eE](\+|-)?[0-9]+))?$'
     storageClassName:
       type: string
       maxLength: 253
+      pattern: '^$|^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?(\.[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?)*$'
     mountPath:
       type: string
       minLength: 1
       maxLength: 256
-      pattern: ^/
+      pattern: '^/[^\x00-\x1F\x7F]*$'
