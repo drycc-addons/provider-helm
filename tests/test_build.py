@@ -33,6 +33,16 @@ class BuildContractTest(unittest.TestCase):
             self.assertIn("image: bash", pipeline, name)
             self.assertNotIn("alpine/git", pipeline, name)
 
+    def test_all_steps_have_event_filters(self):
+        events = ["pull_request", "push", "tag", "cron"]
+        for name in ("test-linux.yml", "e2e-linux.yml"):
+            pipeline = yaml.safe_load(
+                (ROOT / ".woodpecker" / name).read_text(encoding="utf-8")
+            )
+            for step in pipeline["steps"]:
+                with self.subTest(pipeline=name, step=step["name"]):
+                    self.assertEqual(step.get("when", {}).get("event"), events)
+
 
 class PublicationContractTest(unittest.TestCase):
     def test_publication_uses_drycc_inline_commands(self):

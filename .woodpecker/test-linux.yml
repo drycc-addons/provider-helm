@@ -8,6 +8,12 @@ steps:
   commands:
   - git clone --no-checkout https://github.com/drycc-addons/api ../api
   - git -C ../api checkout e7a979f7c756113f3c901aeafba87ec51a16f23f
+  when:
+    event:
+    - pull_request
+    - push
+    - tag
+    - cron
 - name: test-linux
   image: bash
   commands:
