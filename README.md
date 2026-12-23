@@ -25,9 +25,8 @@ emit catalog, operator, CRD, Provider, or cluster RBAC resources.
 
 ## Verify
 
-The test environment requires `DEV_REGISTRY`, `CODENAME`, and sibling `api` and
-`runtime` checkouts. For an already-built test image, `TEST_IMAGE` can be set
-explicitly.
+The test environment requires `DEV_REGISTRY` and sibling `api` and `runtime`
+checkouts. For an already-built test image, `TEST_IMAGE` can be set explicitly.
 
 ```bash
 make test

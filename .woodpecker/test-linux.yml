@@ -4,17 +4,15 @@ labels:
 
 steps:
 - name: addon-api-source
-  image: alpine/git
+  image: docker.io/alpine/git:latest
   commands:
   - git clone --no-checkout https://github.com/drycc-addons/api ../api
-  - git -C ../api checkout 52d33170e2cea6b1454dc7b08af7c13aa37ba496
+  - git -C ../api checkout 4e9a55fd7d7d810e9dea30b938f7c5c2572e1745
 - name: test-linux
   image: bash
   commands:
   - make test
   environment:
-    CODENAME:
-      from_secret: codename
     DEV_REGISTRY:
       from_secret: dev_registry
   when:

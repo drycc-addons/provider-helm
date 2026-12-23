@@ -28,8 +28,8 @@ The publisher checks the complete OCI reference before packaging. An existing
 tag refuses overwrite. Only explicit manifest-absence responses permit a first
 push; unavailable registries and misleading `not found` errors fail closed.
 `DRYCC_REGISTRY` and registry credentials are injected only into publication.
-`DEV_REGISTRY` and `CODENAME` are required for test-image and E2E injection and
-never receive defaults.
+`DEV_REGISTRY` is required for test-image injection and never receives a
+default. The E2E scripts do not consume registry or codename secrets.
 
 A bundle version advances when any contained class or instance template changes.
 Test the complete package and both addon lifecycles before creating the matching

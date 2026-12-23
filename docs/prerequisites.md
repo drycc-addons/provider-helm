@@ -16,7 +16,7 @@ The catalog binds its least-privilege ClusterRole to that account in the catalog
 release namespace. Install runtime and this catalog in the same namespace,
 normally `crossplane-system`.
 
-The reviewed local dependency revisions are API `52d3317` and runtime `9a6c8a6`.
+The reviewed local dependency revisions are API `4e9a55f` and runtime `ae71f82`.
 Use their current installation and upgrade documents for shared-stack changes.
 
 ## Valkey Operator
@@ -39,8 +39,8 @@ addons have no third-party operator prerequisite.
 ## Local verification
 
 Install `helm`, `kubectl`, `kind`, `python3`, and Podman through the environment
-owner. Tests build from `${DEV_REGISTRY}/drycc/python-dev:${CODENAME}`; both
-variables are required and have no repository default. The kind test also needs
+owner. Tests build from `${DEV_REGISTRY}/drycc/python-dev:latest`;
+`DEV_REGISTRY` is required and has no repository default. The kind test also needs
 the sibling `api` and `runtime` checkouts and the local
 `docker.io/valkey/valkey:8-alpine` image used for the Generic workload.
 

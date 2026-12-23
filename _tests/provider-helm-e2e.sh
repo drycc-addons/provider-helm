@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-: "${DEV_REGISTRY:?DEV_REGISTRY must be set by Woodpecker; no default is allowed}"
-: "${CODENAME:?CODENAME must be set by Woodpecker; no default is allowed}"
-
 cluster_name="${KIND_CLUSTER_NAME:-provider-helm-e2e}"
 context="kind-${cluster_name}"
 system_namespace=crossplane-system

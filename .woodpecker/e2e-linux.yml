@@ -4,21 +4,16 @@ labels:
 
 steps:
 - name: addon-sources
-  image: alpine/git
+  image: docker.io/alpine/git:latest
   commands:
   - git clone --no-checkout https://github.com/drycc-addons/api ../api
-  - git -C ../api checkout 52d33170e2cea6b1454dc7b08af7c13aa37ba496
+  - git -C ../api checkout 4e9a55fd7d7d810e9dea30b938f7c5c2572e1745
   - git clone --no-checkout https://github.com/drycc-addons/runtime ../runtime
-  - git -C ../runtime checkout 9a6c8a6e29f216830a98312080af95b57be2892c
+  - git -C ../runtime checkout ae71f82af453295cd1ac27938fa7c76383653f08
 - name: e2e-linux
   image: bash
   commands:
   - make test-e2e
-  environment:
-    CODENAME:
-      from_secret: codename
-    DEV_REGISTRY:
-      from_secret: dev_registry
   when:
     event:
     - pull_request

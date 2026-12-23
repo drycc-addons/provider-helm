@@ -3,7 +3,7 @@ SHELL := /bin/bash
 PODMAN ?= podman
 TEST_PYTHON ?= python3
 ifeq ($(origin TEST_IMAGE), undefined)
-TEST_IMAGE := $(DEV_REGISTRY)/drycc/provider-helm-test:$(CODENAME)
+TEST_IMAGE := $(DEV_REGISTRY)/drycc/provider-helm-test:latest
 TEST_IMAGE_TARGET := podman-build-test
 endif
 
@@ -27,12 +27,10 @@ RUN_API_TEST = $(PODMAN) run --rm -i --network=none \
 
 check-dev-env:
 	@test -n "$(DEV_REGISTRY)" || { echo "DEV_REGISTRY must be set; no default is allowed" >&2; exit 2; }
-	@test -n "$(CODENAME)" || { echo "CODENAME must be set; no default is allowed" >&2; exit 2; }
 
 podman-build-test: check-dev-env
 	$(PODMAN) build \
 		--build-arg DEV_REGISTRY=$(DEV_REGISTRY) \
-		--build-arg CODENAME=$(CODENAME) \
 		-t $(TEST_IMAGE) -f Dockerfile.test .
 
 test-style: $(TEST_IMAGE_TARGET)

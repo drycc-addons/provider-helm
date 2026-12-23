@@ -44,12 +44,14 @@ class E2EImageProvisioningTest(unittest.TestCase):
             )
             executable("kubectl", KUBECTL_FAKE)
             environment = {
-                **os.environ,
+                **{
+                    key: value
+                    for key, value in os.environ.items()
+                    if key not in {"DEV_REGISTRY", "CODENAME"}
+                },
                 "PATH": f"{bin_root}:{os.environ['PATH']}",
                 "ADDON_API_ROOT": str(api_root),
                 "ADDON_RUNTIME_ROOT": str(runtime_root),
-                "DEV_REGISTRY": "registry.example",
-                "CODENAME": "test",
                 "E2E_DIAGNOSTICS": str(root / "diagnostics.log"),
                 "KIND_CLUSTER_NAME": "provider-helm-image-test",
                 "PODMAN_LOG": str(podman_log),
