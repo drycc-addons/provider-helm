@@ -1,5 +1,5 @@
-kind: NativeAddon
-plural: nativeaddons
+kind: Native
+plural: natives
 description: Native Kubernetes addon development example
 storageModel: custom
 visiblePaths: [name, description, allowCreate, allowUpdate]

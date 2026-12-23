@@ -17,7 +17,7 @@ from chart_harness import (
 
 class ConformanceTest(unittest.TestCase):
     def test_development_instance_fixtures_render_declared_specs(self):
-        for addon in ("native-addon", "operator-addon"):
+        for addon in ("native", "operator"):
             template_root = ROOT / "templates" / addon
             values = yaml.safe_load(
                 (template_root / "fixtures" / "instance-values.yaml").read_text(encoding="utf-8")
@@ -31,7 +31,7 @@ class ConformanceTest(unittest.TestCase):
                     {item["metadata"]["namespace"] for item in resources},
                     {"application"},
                 )
-                if addon == "native-addon":
+                if addon == "native":
                     self.assertEqual(
                         {item["kind"] for item in resources},
                         {"StatefulSet", "Service", "Secret"},
@@ -77,11 +77,11 @@ class ConformanceTest(unittest.TestCase):
 
     def test_native_development_image_is_restricted_by_schema(self):
         values = yaml.safe_load(
-            (ROOT / "tests" / "fixtures" / "native-addon" / "adversarial-image.yaml")
+            (ROOT / "tests" / "fixtures" / "native" / "adversarial-image.yaml")
             .read_text(encoding="utf-8")
         )
         schema = yaml.safe_load(
-            (ROOT / "templates" / "native-addon" / "files" / "nativeaddon" / "schema.yaml")
+            (ROOT / "templates" / "native" / "files" / "native" / "schema.yaml")
             .read_text(encoding="utf-8")
         )
         paths = {
@@ -91,9 +91,9 @@ class ConformanceTest(unittest.TestCase):
         self.assertTrue({"image.repository", "image.tag"}.issubset(paths), paths)
 
     def test_native_development_image_cannot_inject_documents(self):
-        fixture = ROOT / "tests" / "fixtures" / "native-addon" / "adversarial-image.yaml"
+        fixture = ROOT / "tests" / "fixtures" / "native" / "adversarial-image.yaml"
         values = yaml.safe_load(fixture.read_text(encoding="utf-8"))
-        result = development_template("native-addon", values)
+        result = development_template("native", values)
         self.assertEqual(result.returncode, 0, result.stderr)
         resources = documents(result)
         self.assertEqual(len(resources), 3)
@@ -126,7 +126,7 @@ class ConformanceTest(unittest.TestCase):
         self.assertIn("manifest conformance passed: 6 resources", manifests.stdout)
 
     def test_development_template_valid_and_invalid_fixtures(self):
-        for addon in ("native-addon", "operator-addon"):
+        for addon in ("native", "operator"):
             template_root = ROOT / "templates" / addon
             with self.subTest(addon=addon, fixture="valid"):
                 result = conformance(

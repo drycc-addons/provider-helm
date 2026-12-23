@@ -13,8 +13,8 @@ charts/provider-helm/
   templates/                    # catalog and dispatch
   templates/generic/            # native Kubernetes instance
   templates/valkey/             # operator-backed instance
-templates/native-addon/          # development starting point and fixtures
-templates/operator-addon/        # development starting point and fixtures
+templates/native/                # development starting point and fixtures
+templates/operator/              # development starting point and fixtures
 _tests/                          # ordered kind lifecycle
 ```
 

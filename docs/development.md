@@ -2,7 +2,7 @@
 
 Start with the closest implementation: Generic for native Kubernetes resources,
 Valkey for an operator custom resource. The smaller starting points are
-`templates/native-addon/` and `templates/operator-addon/`.
+`templates/native/` and `templates/operator/`.
 
 Each starting point contains:
 

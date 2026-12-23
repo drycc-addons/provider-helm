@@ -37,7 +37,7 @@ installed Valkey Operator; Generic instances use native StatefulSets.
 
 ## Repository boundaries
 
-`templates/native-addon/` and `templates/operator-addon/` are development
+`templates/native/` and `templates/operator/` are development
 sources, not additional Helm packages. Their valid declarations pass API source
 conformance; invalid fixtures intentionally demonstrate reserved dispatch and
 unbounded-map rejection.

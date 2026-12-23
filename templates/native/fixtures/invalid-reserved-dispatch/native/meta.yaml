@@ -1,3 +1,3 @@
-kind: NativeAddon
-plural: nativeaddons
+kind: Native
+plural: natives
 description: Invalid reserved dispatch fixture

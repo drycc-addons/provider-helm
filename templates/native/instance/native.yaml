@@ -1,4 +1,4 @@
-{{- if and (eq .Values.addon "nativeaddon") (kindIs "map" .Values.instance) }}
+{{- if and (eq .Values.addon "native") (kindIs "map" .Values.instance) }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:

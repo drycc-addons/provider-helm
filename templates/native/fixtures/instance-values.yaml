@@ -1,4 +1,4 @@
-addon: nativeaddon
+addon: native
 instance:
   image:
     repository: docker.io/library/nginx

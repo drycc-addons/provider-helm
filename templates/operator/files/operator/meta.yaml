@@ -1,5 +1,5 @@
-kind: OperatorAddon
-plural: operatoraddons
+kind: Operator
+plural: operators
 description: Operator-backed addon development example
 storageModel: bundle
 visiblePaths: [name, description, allowCreate, allowUpdate]

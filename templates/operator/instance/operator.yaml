@@ -1,4 +1,4 @@
-{{- if and (eq .Values.addon "operatoraddon") (kindIs "map" .Values.instance) }}
+{{- if and (eq .Values.addon "operator") (kindIs "map" .Values.instance) }}
 # Replace this example API and spec with the installed operator's namespaced CR.
 apiVersion: addons.example.drycc.cc/v1alpha1
 kind: ExampleCluster

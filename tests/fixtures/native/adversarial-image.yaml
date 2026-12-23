@@ -1,4 +1,4 @@
-addon: nativeaddon
+addon: native
 instance:
   image:
     repository: "docker.io/library/nginx\n---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: injected-native-repository\n  namespace: kube-system"
