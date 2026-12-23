@@ -1,0 +1,9 @@
+- name: small
+  description: Small native workload
+  defaults:
+    replicas: 1
+  overrides:
+    service:
+      type: ClusterIP
+  allowCreate: [image.repository, image.tag, env, replicas]
+  allowUpdate: [image.tag, env, replicas]

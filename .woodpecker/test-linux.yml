@@ -1,0 +1,25 @@
+labels:
+  type: exec
+  platform: linux/amd64
+
+steps:
+- name: addon-api-source
+  image: alpine/git
+  commands:
+  - git clone --no-checkout https://github.com/drycc-addons/api ../api
+  - git -C ../api checkout de5415c7ee18d88e65df3d2f123e24821a8e0ea4
+- name: test-linux
+  image: bash
+  commands:
+  - make test
+  environment:
+    CODENAME:
+      from_secret: codename
+    DEV_REGISTRY:
+      from_secret: dev_registry
+  when:
+    event:
+    - pull_request
+    - push
+    - tag
+    - cron

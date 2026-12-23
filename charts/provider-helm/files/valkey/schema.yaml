@@ -1,0 +1,85 @@
+users:
+  type: array
+  maxItems: 20
+  items:
+    type: object
+    maxProperties: 6
+    required: [name]
+    properties:
+      name:
+        type: string
+        minLength: 1
+        maxLength: 64
+      enabled:
+        type: boolean
+      nopass:
+        type: boolean
+      keys:
+        type: object
+        maxProperties: 3
+        properties:
+          readWrite:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+              maxLength: 512
+          readOnly:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+              maxLength: 512
+          writeOnly:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+              maxLength: 512
+      commands:
+        type: object
+        maxProperties: 2
+        properties:
+          allow:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+              maxLength: 128
+          deny:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+              maxLength: 128
+      channels:
+        type: object
+        maxProperties: 2
+        properties:
+          allow:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+              maxLength: 512
+          deny:
+            type: array
+            maxItems: 50
+            items:
+              type: string
+              maxLength: 512
+config:
+  type: object
+  maxProperties: 50
+  additionalProperties:
+    type: string
+    maxLength: 4096
+  x-kubernetes-validations:
+    - rule: self.all(key, key.size() <= 63)
+      message: map keys must be at most 63 characters
+tls:
+  type: object
+  maxProperties: 1
+  properties:
+    enabled:
+      type: boolean

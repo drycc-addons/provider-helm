@@ -1,0 +1,8 @@
+- name: small
+  description: Reserved values must be rejected
+  defaults: {}
+  overrides:
+    instance:
+      replicas: 1
+  allowCreate: [replicas]
+  allowUpdate: [replicas]

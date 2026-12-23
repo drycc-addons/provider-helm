@@ -1,0 +1,6 @@
+.git
+.gitignore
+.superpowers
+_dist
+**/__pycache__
+*.pyc

@@ -1,0 +1,23 @@
+{{- if and (eq .Values.addon "generic") (kindIs "map" .Values.instance) }}
+{{- $values := include "generic.values" . | fromYaml }}
+{{- if and $values.service.enabled $values.service.ports }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "generic.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "generic.labels" . | nindent 4 }}
+spec:
+  type: {{ $values.service.type }}
+  ports:
+    {{- range $values.service.ports }}
+    - port: {{ .port }}
+      targetPort: {{ .targetPort }}
+      protocol: {{ .protocol | default "TCP" }}
+      name: {{ .name }}
+    {{- end }}
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}
+{{- end }}

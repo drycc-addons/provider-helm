@@ -1,0 +1,178 @@
+replicas:
+  type: integer
+  minimum: 1
+  maximum: 7
+  default: 1
+image:
+  type: object
+  maxProperties: 2
+  required: [repository, tag]
+  properties:
+    repository:
+      type: string
+      minLength: 1
+      maxLength: 512
+    tag:
+      type: string
+      minLength: 1
+      maxLength: 256
+command:
+  type: array
+  maxItems: 20
+  items:
+    type: string
+    maxLength: 1024
+args:
+  type: array
+  maxItems: 20
+  items:
+    type: string
+    maxLength: 1024
+env:
+  type: object
+  maxProperties: 50
+  additionalProperties:
+    type: string
+    maxLength: 8192
+  x-kubernetes-validations:
+    - rule: self.all(key, key.size() <= 63)
+      message: map keys must be at most 63 characters
+ports:
+  type: array
+  maxItems: 10
+  items:
+    type: object
+    maxProperties: 3
+    properties:
+      containerPort:
+        type: integer
+        minimum: 1
+        maximum: 65535
+      name:
+        type: string
+        minLength: 1
+        maxLength: 63
+      protocol:
+        type: string
+        maxLength: 4
+        enum: [TCP, UDP, SCTP]
+healthCheck:
+  type: object
+  maxProperties: 2
+  properties:
+    liveness:
+      type: object
+      maxProperties: 9
+      properties: &probe-properties
+        exec:
+          type: object
+          maxProperties: 1
+          properties:
+            command:
+              type: array
+              maxItems: 20
+              items:
+                type: string
+                maxLength: 1024
+        httpGet:
+          type: object
+          maxProperties: 4
+          properties:
+            host:
+              type: string
+              maxLength: 253
+            path:
+              type: string
+              maxLength: 2048
+            port:
+              type: integer
+              minimum: 1
+              maximum: 65535
+            scheme:
+              type: string
+              maxLength: 5
+              enum: [HTTP, HTTPS]
+        tcpSocket:
+          type: object
+          maxProperties: 2
+          properties:
+            host:
+              type: string
+              maxLength: 253
+            port:
+              type: integer
+              minimum: 1
+              maximum: 65535
+        initialDelaySeconds:
+          type: integer
+          minimum: 0
+          maximum: 86400
+        periodSeconds:
+          type: integer
+          minimum: 1
+          maximum: 3600
+        timeoutSeconds:
+          type: integer
+          minimum: 1
+          maximum: 3600
+        successThreshold:
+          type: integer
+          minimum: 1
+          maximum: 10
+        failureThreshold:
+          type: integer
+          minimum: 1
+          maximum: 10
+        terminationGracePeriodSeconds:
+          type: integer
+          minimum: 0
+          maximum: 86400
+    readiness:
+      type: object
+      maxProperties: 9
+      properties: *probe-properties
+service:
+  type: object
+  maxProperties: 1
+  properties:
+    ports:
+      type: array
+      maxItems: 10
+      items:
+        type: object
+        maxProperties: 4
+        properties:
+          port:
+            type: integer
+            minimum: 1
+            maximum: 65535
+          targetPort:
+            type: integer
+            minimum: 1
+            maximum: 65535
+          name:
+            type: string
+            minLength: 1
+            maxLength: 63
+          protocol:
+            type: string
+            maxLength: 4
+            enum: [TCP, UDP, SCTP]
+persistence:
+  type: object
+  maxProperties: 4
+  properties:
+    enabled:
+      type: boolean
+    size:
+      type: string
+      minLength: 1
+      maxLength: 64
+    storageClassName:
+      type: string
+      maxLength: 253
+    mountPath:
+      type: string
+      minLength: 1
+      maxLength: 256
+      pattern: ^/

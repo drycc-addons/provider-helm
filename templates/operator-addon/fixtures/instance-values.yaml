@@ -1,0 +1,8 @@
+addon: operatoraddon
+instance:
+  replicas: 1
+  workloadType: StatefulSet
+  config:
+    maxmemory-policy: allkeys-lru
+  tls:
+    enabled: false

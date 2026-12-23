@@ -1,0 +1,12 @@
+{{- if eq .Values.addon "" }}
+apiVersion: helm.m.crossplane.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: drycc-addons
+  labels:
+    app.kubernetes.io/name: provider-helm
+    app.kubernetes.io/component: provider-config
+spec:
+  credentials:
+    source: InjectedIdentity
+{{- end }}

@@ -1,0 +1,10 @@
+kind: Valkey
+plural: valkey
+description: Valkey high-performance in-memory data structure store
+storageModel: bundle
+visiblePaths:
+  - name
+  - description
+  - allowCreate
+  - allowUpdate
+providerConfigRef: drycc-addons

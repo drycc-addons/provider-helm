@@ -1,0 +1,4 @@
+replicas:
+  type: integer
+  minimum: 1
+  maximum: 7

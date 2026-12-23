@@ -1,0 +1,6 @@
+env:
+  type: object
+  maxProperties: 50
+  additionalProperties:
+    type: string
+    maxLength: 256

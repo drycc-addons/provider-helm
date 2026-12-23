@@ -1,0 +1,7 @@
+kind: NativeAddon
+plural: nativeaddons
+description: Native Kubernetes addon development example
+storageModel: custom
+visiblePaths: [name, description, allowCreate, allowUpdate]
+multiplierFrom: replicas
+providerConfigRef: drycc-addons

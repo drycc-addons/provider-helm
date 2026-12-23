@@ -1,0 +1,53 @@
+{{- if eq .Values.addon "" -}}
+{{- include "provider-helm.iterateClasses" (dict "root" . "body" "provider-helm.xrd") -}}
+{{- end -}}
+
+{{- define "provider-helm.xrd" -}}
+{{- $values := .values -}}
+{{- $addonName := .addonName -}}
+---
+apiVersion: apiextensions.crossplane.io/v2
+kind: CompositeResourceDefinition
+metadata:
+  name: {{ $values.plural }}.addons.drycc.cc
+  labels:
+    app.kubernetes.io/name: {{ $addonName }}
+    app.kubernetes.io/component: crossplane-xrd
+spec:
+  group: addons.drycc.cc
+  scope: Namespaced
+  names:
+    kind: {{ $values.kind }}
+    plural: {{ $values.plural }}
+  defaultCompositionRef:
+    name: {{ $addonName }}.addons.drycc.cc
+  versions:
+    - name: v1
+      served: true
+      referenceable: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [parameters]
+              properties:
+                defaults:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                parameters:
+                  type: object
+                  maxProperties: {{ len $values.schema }}
+                  properties:
+{{ $values.schema | toYaml | indent 20 }}
+                overrides:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+            status:
+              type: object
+              properties:
+                connectionSecretName:
+                  type: string
+                  description: Name of the connection Secret in the XR namespace
+{{ end }}

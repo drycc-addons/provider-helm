@@ -1,0 +1,6 @@
+- name: small
+  description: Open maps require CEL key bounds
+  defaults: {}
+  overrides: {}
+  allowCreate: [config]
+  allowUpdate: [config]

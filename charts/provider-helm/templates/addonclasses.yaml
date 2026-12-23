@@ -1,0 +1,43 @@
+{{- if eq .Values.addon "" -}}
+{{- include "provider-helm.iterateClasses" (dict "root" . "body" "provider-helm.addonclass") -}}
+{{- end -}}
+
+{{- define "provider-helm.addonclass" -}}
+{{- $values := .values -}}
+{{- $addonName := .addonName -}}
+---
+apiVersion: addons.drycc.cc/v1
+kind: AddonClass
+metadata:
+  name: {{ $addonName }}
+  labels:
+    app.kubernetes.io/name: {{ $addonName }}
+    app.kubernetes.io/component: addonclass
+spec:
+  description: {{ $values.description | quote }}
+  storageModel: {{ default "bundle" $values.storageModel | quote }}
+  {{- if $values.multiplierFrom }}
+  multiplierFrom: {{ $values.multiplierFrom | quote }}
+  {{- end }}
+  {{- if $values.visiblePaths }}
+  visiblePaths:
+{{ $values.visiblePaths | toYaml | indent 4 }}
+  {{- end }}
+  targetResource:
+    apiVersion: addons.drycc.cc/v1
+    kind: {{ $values.kind }}
+    plural: {{ $values.plural }}
+  plans:
+{{- range $values.plans }}
+    - name: {{ .name | quote }}
+      description: {{ .description | quote }}
+      defaults:
+{{ .defaults | toYaml | indent 8 }}
+      overrides:
+{{ .overrides | toYaml | indent 8 }}
+      allowCreate:
+{{ .allowCreate | toYaml | indent 8 }}
+      allowUpdate:
+{{ .allowUpdate | toYaml | indent 8 }}
+{{- end }}
+{{ end }}

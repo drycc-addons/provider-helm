@@ -1,0 +1,25 @@
+{{- $addons := list "" -}}
+{{- range $path, $_ := .Files.Glob "files/*/meta.yaml" -}}
+{{- $addons = append $addons (base (dir $path)) -}}
+{{- end -}}
+{{- if not (kindIs "string" .Values.addon) -}}
+{{- fail "addon must be a string" -}}
+{{- end -}}
+{{- if not (has .Values.addon $addons) -}}
+{{- fail (printf "unsupported addon %q" .Values.addon) -}}
+{{- end -}}
+{{- if not (kindIs "map" .Values.instance) -}}
+{{- fail "instance must be an object" -}}
+{{- end -}}
+{{- if and (eq .Values.addon "") (gt (len .Values.instance) 0) -}}
+{{- fail "instance values require a selected addon" -}}
+{{- end -}}
+{{- if not (kindIs "string" .Values.repository) -}}
+{{- fail "repository must be an OCI repository string" -}}
+{{- end -}}
+{{- if not (hasPrefix "oci://" .Values.repository) -}}
+{{- fail "repository must use the oci:// scheme" -}}
+{{- end -}}
+{{- if not (kindIs "bool" .Values.plainHTTP) -}}
+{{- fail "plainHTTP must be a boolean" -}}
+{{- end -}}

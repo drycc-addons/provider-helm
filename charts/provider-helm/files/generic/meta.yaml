@@ -1,0 +1,11 @@
+kind: Generic
+plural: generic
+description: Generic application workload with platform resource limits and optional storage
+storageModel: custom
+visiblePaths:
+  - name
+  - description
+  - allowCreate
+  - allowUpdate
+multiplierFrom: replicas
+providerConfigRef: drycc-addons

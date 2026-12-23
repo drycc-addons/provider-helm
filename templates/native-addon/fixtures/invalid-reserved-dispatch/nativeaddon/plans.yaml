@@ -1,0 +1,7 @@
+- name: small
+  description: Reserved values must be rejected
+  defaults:
+    addon: nativeaddon
+  overrides: {}
+  allowCreate: [replicas]
+  allowUpdate: [replicas]

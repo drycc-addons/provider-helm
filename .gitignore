@@ -49,3 +49,7 @@ out/
 Chart.lock
 *.tgz
 .sisyphus
+.superpowers/
+__pycache__/
+*.py[cod]
+.coverage

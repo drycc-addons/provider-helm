@@ -1,0 +1,8 @@
+- name: small
+  description: Small operator-backed instance
+  defaults: {}
+  overrides:
+    replicas: 1
+    workloadType: StatefulSet
+  allowCreate: [config, tls.enabled]
+  allowUpdate: [config, tls.enabled]

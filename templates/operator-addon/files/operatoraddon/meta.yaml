@@ -1,0 +1,6 @@
+kind: OperatorAddon
+plural: operatoraddons
+description: Operator-backed addon development example
+storageModel: bundle
+visiblePaths: [name, description, allowCreate, allowUpdate]
+providerConfigRef: drycc-addons

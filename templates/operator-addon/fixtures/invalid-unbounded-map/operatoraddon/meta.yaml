@@ -1,0 +1,3 @@
+kind: OperatorAddon
+plural: operatoraddons
+description: Invalid open map fixture
