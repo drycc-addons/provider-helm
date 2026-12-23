@@ -25,8 +25,8 @@ class BuildContractTest(unittest.TestCase):
         e2e = (ROOT / "_tests" / "provider-helm-e2e.sh").read_text(encoding="utf-8")
         self.assertNotIn("CODENAME", e2e)
 
-    def test_source_steps_use_fully_qualified_git_image(self):
+    def test_source_steps_use_exec_agent_shell(self):
         for name in ("test-linux.yml", "e2e-linux.yml"):
             pipeline = (ROOT / ".woodpecker" / name).read_text(encoding="utf-8")
-            self.assertIn("image: docker.io/alpine/git:latest", pipeline, name)
-            self.assertNotIn("image: alpine/git", pipeline, name)
+            self.assertIn("image: bash", pipeline, name)
+            self.assertNotIn("alpine/git", pipeline, name)

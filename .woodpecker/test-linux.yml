@@ -4,7 +4,7 @@ labels:
 
 steps:
 - name: addon-api-source
-  image: docker.io/alpine/git:latest
+  image: bash
   commands:
   - git clone --no-checkout https://github.com/drycc-addons/api ../api
   - git -C ../api checkout 4e9a55fd7d7d810e9dea30b938f7c5c2572e1745
