@@ -1,6 +1,8 @@
 import unittest
 from pathlib import Path
 
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,3 +32,24 @@ class BuildContractTest(unittest.TestCase):
             pipeline = (ROOT / ".woodpecker" / name).read_text(encoding="utf-8")
             self.assertIn("image: bash", pipeline, name)
             self.assertNotIn("alpine/git", pipeline, name)
+
+
+class PublicationContractTest(unittest.TestCase):
+    def test_publication_uses_drycc_inline_commands(self):
+        pipeline = yaml.safe_load(
+            (ROOT / ".woodpecker" / "publish.yml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            pipeline["steps"][0]["commands"],
+            [
+                "export VERSION=$(sed 's#v##' <<< $CI_COMMIT_TAG)",
+                "export CHART_VERSION=$([ -z $CI_COMMIT_TAG ] && echo 1.0.0 || echo $VERSION)",
+                "make build CHART_VERSION=$CHART_VERSION",
+                "echo $CONTAINER_PASSWORD | helm registry login $DRYCC_REGISTRY "
+                "-u $CONTAINER_USERNAME --password-stdin",
+                "helm push _dist/${CI_REPO_NAME}-$CHART_VERSION.tgz "
+                "oci://$DRYCC_REGISTRY/$CI_REPO_OWNER/"
+                "$([ -z $CI_COMMIT_TAG ] && echo charts-testing || echo charts)",
+            ],
+        )
+        self.assertFalse((ROOT / "_scripts" / "publish.sh").exists())

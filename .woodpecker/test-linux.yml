@@ -7,7 +7,7 @@ steps:
   image: bash
   commands:
   - git clone --no-checkout https://github.com/drycc-addons/api ../api
-  - git -C ../api checkout 4e9a55fd7d7d810e9dea30b938f7c5c2572e1745
+  - git -C ../api checkout e7a979f7c756113f3c901aeafba87ec51a16f23f
 - name: test-linux
   image: bash
   commands:

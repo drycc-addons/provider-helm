@@ -16,7 +16,7 @@ The catalog binds its least-privilege ClusterRole to that account in the catalog
 release namespace. Install runtime and this catalog in the same namespace,
 normally `crossplane-system`.
 
-The reviewed local dependency revisions are API `4e9a55f` and runtime `ae71f82`.
+The reviewed local dependency revisions are API `e7a979f` and runtime `e229635`.
 Use their current installation and upgrade documents for shared-stack changes.
 
 ## Valkey Operator

@@ -19,14 +19,14 @@ builds must not run `helm dependency update`, rewrite declarations, or change
 Woodpecker runs strict tests, then dedicated kind E2E, then publication.
 Publication behavior is:
 
-- non-tag: `<base>-testing.<pipeline-number>` under
+- non-tag: `1.0.0` under
   `oci://$DRYCC_REGISTRY/$CI_REPO_OWNER/charts-testing/provider-helm`;
-- tag: the tag must equal `v` plus the base chart version and publishes the base
-  version under `oci://$DRYCC_REGISTRY/$CI_REPO_OWNER/charts/provider-helm`.
+- tag: the tag version without its leading `v` under
+  `oci://$DRYCC_REGISTRY/$CI_REPO_OWNER/charts/provider-helm`.
 
-The publisher checks the complete OCI reference before packaging. An existing
-tag refuses overwrite. Only explicit manifest-absence responses permit a first
-push; unavailable registries and misleading `not found` errors fail closed.
+Both channels package, authenticate, and push directly without an existence
+check, matching other Drycc components.
+
 `DRYCC_REGISTRY` and registry credentials are injected only into publication.
 `DEV_REGISTRY` is required for test-image injection and never receives a
 default. The E2E scripts do not consume registry or codename secrets.

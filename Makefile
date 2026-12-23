@@ -35,7 +35,7 @@ podman-build-test: check-dev-env
 
 test-style: $(TEST_IMAGE_TARGET)
 	$(RUN_TEST) -m flake8 tests
-	bash -n _tests/provider-helm-e2e.sh _scripts/build.sh _scripts/publish.sh
+	bash -n _tests/provider-helm-e2e.sh _scripts/build.sh
 	helm lint --strict charts/provider-helm
 	git diff --check
 

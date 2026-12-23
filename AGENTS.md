@@ -49,6 +49,6 @@
   catalog. Verify both addon lifecycles, plan merging, connection Secrets,
   updates, upgrade, and deletion. Never contact cloud services.
 - Package with `helm package --version`; never edit tracked files during builds.
-  Testing versions are immutable prereleases and tags are exactly `v` plus the
-  base chart version. Publication must check the complete OCI reference and
-  fail closed when absence cannot be confirmed.
+  Non-tag testing packages use `1.0.0`; tag packages use the tag version
+  without its leading `v`. Both channels package, authenticate, and push
+  directly without an existence check, matching Drycc components.
