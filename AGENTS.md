@@ -47,7 +47,9 @@
 - `make test-e2e` uses an owned kind cluster and must preserve its cleanup trap.
   Install runtime and wait for every configured package, then API, then this
   catalog. Verify both addon lifecycles, plan merging, connection Secrets,
-  updates, upgrade, and deletion. Never contact cloud services.
+  updates, upgrade, and deletion. Exercise the `small` Valkey plan with a
+  controlled `CLUSTER FAILOVER` and cluster-mode reads and writes through the
+  headless Service. Never contact cloud services.
 - Package with `helm package --version`; never edit tracked files during builds.
   Non-tag testing packages use `1.0.0`; tag packages use the tag version
   without its leading `v`. Both channels package, authenticate, and push

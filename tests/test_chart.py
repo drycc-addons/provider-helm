@@ -92,7 +92,7 @@ class CatalogRenderTest(unittest.TestCase):
     def test_compositions_use_the_unified_chart_and_reserved_merge_order(self):
         repository = "oci://registry.example/drycc-addons/charts"
         resources = render({"repository": repository, "plainHTTP": True})
-        chart_version = "0.1.0"
+        chart_version = "0.1.1"
         for addon, kind in (("generic", "Generic"), ("valkey", "Valkey")):
             with self.subTest(addon=addon):
                 composition = next(
@@ -326,13 +326,13 @@ class InstanceRenderTest(unittest.TestCase):
                 "tls": {"enabled": False},
                 "users": [],
             },
-        })
+        }, name="valkey-sample")
         self.assertEqual({item["kind"] for item in resources}, {"ValkeyCluster", "Secret"})
         self.assertFalse({item["kind"] for item in resources} & FORBIDDEN_INSTANCE_KINDS)
-        cluster = one(resources, "ValkeyCluster", "sample")
+        cluster = one(resources, "ValkeyCluster", "valkey-sample")
         self.assertEqual(cluster["metadata"]["namespace"], "application")
         self.assertEqual(cluster["spec"]["config"], {"maxmemory-policy": "allkeys-lru"})
-        secret = one(resources, "Secret", "sample-connection")
+        secret = one(resources, "Secret", "valkey-sample-connection")
         self.assertEqual(secret["metadata"]["namespace"], "application")
         self.assertEqual(secret["stringData"]["host"], "valkey-sample.application.svc")
         self.assertEqual(secret["stringData"]["port"], "6379")
@@ -423,7 +423,7 @@ class InstanceRenderTest(unittest.TestCase):
         self.assertNotIn("tls", cluster["spec"])
         secret = one(resources, "Secret", "sample-connection")
         self.assertEqual(secret["stringData"], {
-            "host": "valkey-sample.application.svc",
+            "host": "sample.application.svc",
             "port": "6379",
         })
 

@@ -8,7 +8,7 @@ Build locally without editing tracked source:
 
 ```bash
 make build
-make build CHART_VERSION=0.1.0-testing.42
+make build CHART_VERSION=0.1.1-testing.42
 git diff --exit-code
 ```
 

@@ -177,7 +177,7 @@ while True:
 PY
 
 make build >>"$tmpdir/helm.log" 2>&1
-helm push "_dist/provider-helm-0.1.0.tgz" \
+helm push "_dist/provider-helm-0.1.1.tgz" \
   "oci://127.0.0.1:$host_port/drycc-addons/charts-testing" --plain-http \
   >>"$tmpdir/helm.log" 2>&1
 cat >"$tmpdir/catalog-values.yaml" <<YAML
@@ -187,7 +187,7 @@ repository: oci://chart-registry.$registry_namespace.svc:5000/drycc-addons/chart
 plainHTTP: true
 YAML
 helm --kube-context "$context" upgrade --install "$catalog_release" \
-  _dist/provider-helm-0.1.0.tgz --namespace "$system_namespace" --create-namespace \
+  _dist/provider-helm-0.1.1.tgz --namespace "$system_namespace" --create-namespace \
   --values "$tmpdir/catalog-values.yaml" --wait --timeout 5m >>"$tmpdir/helm.log" 2>&1
 kubectl --context "$context" wait --for=condition=Established \
   --timeout=5m crd/generic.addons.drycc.cc
@@ -266,7 +266,7 @@ provider = release["spec"]["forProvider"]
 chart = provider["chart"]
 assert chart["name"] == "provider-helm", chart
 assert chart["repository"] == "oci://chart-registry.addons-e2e.svc:5000/drycc-addons/charts-testing", chart
-assert chart["version"] == "0.1.0", chart
+assert chart["version"] == "0.1.1", chart
 assert provider["values"]["addon"] == "generic"
 assert set(provider["values"]) == {"addon", "instance"}
 values = provider["values"]["instance"]
@@ -297,7 +297,7 @@ import json
 import sys
 with open(sys.argv[1], encoding="utf-8") as stream:
     addon_class = json.load(stream)
-plan = next(plan for plan in addon_class["spec"]["plans"] if plan["name"] == "micro")
+plan = next(plan for plan in addon_class["spec"]["plans"] if plan["name"] == "small")
 resource = {
     "apiVersion": "addons.drycc.cc/v1",
     "kind": "Valkey",
@@ -328,10 +328,70 @@ import sys
 with open(sys.argv[1], encoding="utf-8") as stream:
     secret = json.load(stream)
 data = {key: base64.b64decode(value).decode() for key, value in secret["data"].items()}
-assert data == {"host": "valkey-valkey-sample.addon-fixtures.svc", "port": "6379"}, data
+assert data == {"host": "valkey-sample.addon-fixtures.svc", "port": "6379"}, data
 PY
 
-echo "Generic update and Valkey creation/readiness/connection passed"
+replica_pod=$(python3 - "$context" <<'PY'
+import json
+import subprocess
+import sys
+import time
+context = sys.argv[1]
+deadline = time.monotonic() + 240
+while True:
+    output = subprocess.check_output([
+        "kubectl", "--context", context, "get", "valkeynodes",
+        "-n", "addon-fixtures", "-o", "json",
+    ], text=True)
+    nodes = json.loads(output)["items"]
+    replica = next(
+        (node for node in nodes if node["status"].get("role") == "replica"),
+        None,
+    )
+    if replica is not None:
+        print(replica["status"]["podName"])
+        break
+    if time.monotonic() >= deadline:
+        raise SystemExit("no Valkey replica became ready before the deadline")
+    time.sleep(2)
+PY
+)
+service_host=valkey-sample.addon-fixtures.svc
+kubectl --context "$context" exec -n "$app_namespace" "$replica_pod" -c server -- \
+  valkey-cli -c -h "$service_host" -p 6379 SET drycc-ha-before before-value
+kubectl --context "$context" exec -n "$app_namespace" "$replica_pod" -c server -- \
+  valkey-cli --no-auth-warning CLUSTER FAILOVER
+python3 - "$context" "$replica_pod" <<'PY'
+import json
+import subprocess
+import sys
+import time
+context, replica_pod = sys.argv[1:]
+deadline = time.monotonic() + 240
+while True:
+    output = subprocess.check_output([
+        "kubectl", "--context", context, "get", "valkeynodes",
+        "-n", "addon-fixtures", "-o", "json",
+    ], text=True)
+    nodes = json.loads(output)["items"]
+    roles = {node["status"]["podName"]: node["status"]["role"] for node in nodes}
+    if roles.get(replica_pod) == "primary":
+        print("Controlled Valkey Cluster failover confirmed:", roles)
+        break
+    if time.monotonic() >= deadline:
+        raise SystemExit(f"Valkey primary did not move: {roles}")
+    time.sleep(2)
+PY
+kubectl --context "$context" exec -n "$app_namespace" "$replica_pod" -c server -- \
+  valkey-cli -c -h "$service_host" -p 6379 SET drycc-ha-after after-value
+kubectl --context "$context" exec -n "$app_namespace" "$replica_pod" -c server -- \
+  valkey-cli -c -h "$service_host" -p 6379 GET drycc-ha-after
+kubectl --context "$context" exec -n "$app_namespace" "$replica_pod" -c server -- \
+  valkey-cli -c -h "$service_host" -p 6379 GET drycc-ha-before
+kubectl --context "$context" wait --for=condition=Ready --timeout=5m \
+  -n "$app_namespace" valkeycluster/valkey-sample
+
+echo "Generic update and Valkey creation/readiness/connection/failover passed"
 kubectl --context "$context" patch valkey.addons.drycc.cc/valkey-sample \
   -n "$app_namespace" --type merge \
   --patch '{"spec":{"parameters":{"config":{"maxmemory-policy":"noeviction"}}}}' >/dev/null
@@ -340,10 +400,11 @@ kubectl --context "$context" wait --for=jsonpath='{.spec.config.maxmemory-policy
 kubectl --context "$context" wait --for=condition=Ready --timeout=10m \
   -n "$app_namespace" valkeycluster/valkey-sample
 
-make build CHART_VERSION=0.1.0-testing.42 >>"$tmpdir/helm.log" 2>&1
-helm push "_dist/provider-helm-0.1.0-testing.42.tgz" \
-  "oci://127.0.0.1:$host_port/drycc-addons/charts-testing" --plain-http \
-  >>"$tmpdir/helm.log" 2>&1
+{
+  make build CHART_VERSION=0.1.0-testing.42
+  helm push "_dist/provider-helm-0.1.0-testing.42.tgz" \
+    "oci://127.0.0.1:$host_port/drycc-addons/charts-testing" --plain-http
+} >>"$tmpdir/helm.log" 2>&1
 helm --kube-context "$context" upgrade "$catalog_release" \
   _dist/provider-helm-0.1.0-testing.42.tgz --namespace "$system_namespace" \
   --values "$tmpdir/catalog-values.yaml" --wait --timeout 5m >>"$tmpdir/helm.log" 2>&1

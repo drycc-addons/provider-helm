@@ -36,6 +36,25 @@ The operator installation requires permission to install cluster-scoped CRDs and
 RBAC. The provider chart neither bundles nor upgrades that operator. Generic
 addons have no third-party operator prerequisite.
 
+## Valkey high availability and client access
+
+The `small` and larger plans use Valkey Cluster's native primary/replica and
+shard model, not the platform Valkey chart's Sentinel/HAProxy sidecar. Use at
+least one replica per shard for high availability. Review each plan's resource
+and persistence settings before production; persistence is enabled by default
+and uses the `Retain` reclaim policy.
+
+The operator creates a headless Service named after the Helm release, and the
+connection Secret publishes that same host on port 6379. Clients must support
+Valkey Cluster discovery and follow `MOVED` redirects to node addresses. Do not
+apply the platform sidecar's HAProxy weight or Sentinel configuration to this
+Operator implementation.
+
+Validate HA with a controlled `CLUSTER FAILOVER` on a replica, then confirm its
+ValkeyNode becomes primary, the old primary rejoins as a replica, and cluster
+reads and writes continue through the headless Service. Back up persistent data
+independently of replication and test restoration during operator upgrades.
+
 ## Local verification
 
 Install `helm`, `kubectl`, `kind`, `python3`, and Podman through the environment
