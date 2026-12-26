@@ -7,9 +7,9 @@ steps:
   image: bash
   commands:
   - git clone --no-checkout https://github.com/drycc-addons/api ../api
-  - git -C ../api checkout e7a979f7c756113f3c901aeafba87ec51a16f23f
+  - git -C ../api checkout 27054e27a38df986a09020f083db4260c9976daa
   - git clone --no-checkout https://github.com/drycc-addons/runtime ../runtime
-  - git -C ../runtime checkout e2296354ec2bf7d12c56b5ef5d7b3e6cf3072541
+  - git -C ../runtime checkout e3b5a31839b6a66f085d5c63d9b40d5a13c9c52b
   when:
     event:
     - pull_request
