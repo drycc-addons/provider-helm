@@ -6,7 +6,7 @@
 {{- $values := .values -}}
 {{- $addonName := .addonName -}}
 ---
-apiVersion: addons.drycc.cc/v1
+apiVersion: addons.drycc.dev/v1
 kind: AddonClass
 metadata:
   name: {{ $addonName }}
@@ -24,7 +24,7 @@ spec:
 {{ $values.visiblePaths | toYaml | indent 4 }}
   {{- end }}
   targetResource:
-    apiVersion: addons.drycc.cc/v1
+    apiVersion: addons.drycc.dev/v1
     kind: {{ $values.kind }}
     plural: {{ $values.plural }}
   plans:

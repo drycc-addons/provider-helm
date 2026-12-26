@@ -7,7 +7,7 @@ Install and make healthy in this order before installing this provider:
 1. `runtime` with Crossplane 2.5.x, `function-patch-and-transform:v0.11.3`, and
    `crossplane-contrib/provider-helm:v1.2.0`.
 2. Exact managed-resource activation `releases.helm.m.crossplane.io`.
-3. `api`, which owns `addonclasses.addons.drycc.cc`.
+3. `api`, which owns `addonclasses.addons.drycc.dev`.
 
 The runtime fixture at
 `../runtime/_tests/fixtures/provider-helm-values.yaml` supplies the reviewed

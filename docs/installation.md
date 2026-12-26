@@ -25,10 +25,10 @@ same package version:
 helm upgrade --install drycc-addons-provider-helm charts/provider-helm \
   --namespace crossplane-system --create-namespace \
   --set-string addon="" \
-  --set repository=oci://registry.drycc.cc/drycc-addons/charts-testing \
+  --set repository=oci://registry.drycc.dev/drycc-addons/charts-testing \
   --set plainHTTP=false --wait --timeout 5m
 kubectl wait --for=condition=Established --timeout=5m \
-  crd/generic.addons.drycc.cc crd/valkey.addons.drycc.cc
+  crd/generic.addons.drycc.dev crd/valkey.addons.drycc.dev
 ```
 
 For a published stable package, use the chart archive or OCI reference and

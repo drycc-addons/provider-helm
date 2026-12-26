@@ -5,7 +5,7 @@ addon: ""
 instance: {}
 
 ## @param repository OCI repository containing the provider-helm chart.
-repository: oci://registry.drycc.cc/drycc-addons/charts-testing
+repository: oci://registry.drycc.dev/drycc-addons/charts-testing
 
 ## @param plainHTTP Use plaintext HTTP for chart pulls; intended only for isolated tests.
 plainHTTP: false

@@ -28,7 +28,7 @@ cleanup() {
       kubectl --context "$context" get pods -A -o wide || true
       kubectl --context "$context" get providers,functions,addonclasses,compositions,xrds || true
       kubectl --context "$context" get releases.helm.m.crossplane.io -A || true
-      kubectl --context "$context" get generic.addons.drycc.cc,valkey.addons.drycc.cc -A || true
+      kubectl --context "$context" get generic.addons.drycc.dev,valkey.addons.drycc.dev -A || true
       kubectl --context "$context" describe releases.helm.m.crossplane.io/generic-sample -n "$app_namespace" || true
       provider_revision="$(kubectl --context "$context" get provider/provider-helm -o jsonpath='{.status.currentRevision}' 2>/dev/null || true)"
       if [[ -n "$provider_revision" ]]; then
@@ -104,7 +104,7 @@ helm --kube-context "$context" upgrade --install drycc-addons-api \
   "$api_root/charts/api" --namespace "$system_namespace" --create-namespace \
   --wait --timeout 5m >>"$tmpdir/helm.log" 2>&1
 kubectl --context "$context" wait --for=condition=Established \
-  --timeout=5m crd/addonclasses.addons.drycc.cc
+  --timeout=5m crd/addonclasses.addons.drycc.dev
 
 # Serve the packaged chart from an OCI registry owned by this cluster. The
 # plaintext listener is reachable only through the temporary port-forward and
@@ -190,9 +190,9 @@ helm --kube-context "$context" upgrade --install "$catalog_release" \
   _dist/provider-helm-0.1.1.tgz --namespace "$system_namespace" --create-namespace \
   --values "$tmpdir/catalog-values.yaml" --wait --timeout 5m >>"$tmpdir/helm.log" 2>&1
 kubectl --context "$context" wait --for=condition=Established \
-  --timeout=5m crd/generic.addons.drycc.cc
+  --timeout=5m crd/generic.addons.drycc.dev
 kubectl --context "$context" wait --for=condition=Established \
-  --timeout=5m crd/valkey.addons.drycc.cc
+  --timeout=5m crd/valkey.addons.drycc.dev
 
 echo "API and provider-helm catalog are installed"
 for attempt in 1 2 3 4 5; do
@@ -218,7 +218,7 @@ with open(sys.argv[1], encoding="utf-8") as stream:
     addon_class = json.load(stream)
 plan = next(plan for plan in addon_class["spec"]["plans"] if plan["name"] == "micro")
 resource = {
-    "apiVersion": "addons.drycc.cc/v1",
+    "apiVersion": "addons.drycc.dev/v1",
     "kind": "Generic",
     "metadata": {"name": "generic-sample", "namespace": sys.argv[2]},
     "spec": {
@@ -242,7 +242,7 @@ podman save --format docker-archive -o "$tmpdir/valkey-image.tar" \
 kind load image-archive "$tmpdir/valkey-image.tar" --name "$cluster_name" >/dev/null
 kubectl --context "$context" apply -f "$tmpdir/generic-xr.yaml" >/dev/null
 kubectl --context "$context" wait --for=condition=Ready --timeout="$xr_ready_timeout" \
-  -n "$app_namespace" generic.addons.drycc.cc/generic-sample
+  -n "$app_namespace" generic.addons.drycc.dev/generic-sample
 kubectl --context "$context" rollout status --timeout=5m \
   -n "$app_namespace" statefulset/generic-sample-generic
 
@@ -250,7 +250,7 @@ kubectl --context "$context" get releases.helm.m.crossplane.io/generic-sample \
   -n "$app_namespace" -o json >"$tmpdir/generic-release.json"
 kubectl --context "$context" get secret/generic-sample-connection \
   -n "$app_namespace" -o json >"$tmpdir/generic-secret.json"
-kubectl --context "$context" get generic.addons.drycc.cc/generic-sample \
+kubectl --context "$context" get generic.addons.drycc.dev/generic-sample \
   -n "$app_namespace" -o json >"$tmpdir/generic-status.json"
 python3 - "$tmpdir/generic-release.json" "$tmpdir/generic-secret.json" "$tmpdir/generic-status.json" <<'PY'
 import base64
@@ -284,7 +284,7 @@ assert data == {
 PY
 
 echo "Generic creation, merge precedence, readiness, and connection passed"
-kubectl --context "$context" patch generic.addons.drycc.cc/generic-sample \
+kubectl --context "$context" patch generic.addons.drycc.dev/generic-sample \
   -n "$app_namespace" --type merge --patch '{"spec":{"parameters":{"replicas":2}}}' >/dev/null
 kubectl --context "$context" wait --for=jsonpath='{.spec.forProvider.values.instance.replicas}'=2 \
   --timeout=5m -n "$app_namespace" releases.helm.m.crossplane.io/generic-sample
@@ -299,7 +299,7 @@ with open(sys.argv[1], encoding="utf-8") as stream:
     addon_class = json.load(stream)
 plan = next(plan for plan in addon_class["spec"]["plans"] if plan["name"] == "small")
 resource = {
-    "apiVersion": "addons.drycc.cc/v1",
+    "apiVersion": "addons.drycc.dev/v1",
     "kind": "Valkey",
     "metadata": {"name": "valkey-sample", "namespace": sys.argv[2]},
     "spec": {
@@ -316,7 +316,7 @@ json.dump(resource, sys.stdout)
 PY
 kubectl --context "$context" apply -f "$tmpdir/valkey-xr.yaml" >/dev/null
 kubectl --context "$context" wait --for=condition=Ready --timeout="$xr_ready_timeout" \
-  -n "$app_namespace" valkey.addons.drycc.cc/valkey-sample
+  -n "$app_namespace" valkey.addons.drycc.dev/valkey-sample
 kubectl --context "$context" wait --for=condition=Ready --timeout=10m \
   -n "$app_namespace" valkeycluster/valkey-sample
 kubectl --context "$context" get secret/valkey-sample-connection \
@@ -392,7 +392,7 @@ kubectl --context "$context" wait --for=condition=Ready --timeout=5m \
   -n "$app_namespace" valkeycluster/valkey-sample
 
 echo "Generic update and Valkey creation/readiness/connection/failover passed"
-kubectl --context "$context" patch valkey.addons.drycc.cc/valkey-sample \
+kubectl --context "$context" patch valkey.addons.drycc.dev/valkey-sample \
   -n "$app_namespace" --type merge \
   --patch '{"spec":{"parameters":{"config":{"maxmemory-policy":"noeviction"}}}}' >/dev/null
 kubectl --context "$context" wait --for=jsonpath='{.spec.config.maxmemory-policy}'=noeviction \
@@ -417,9 +417,9 @@ for release in generic-sample valkey-sample; do
 done
 
 echo "Valkey parameter update and catalog/provider upgrade passed"
-kubectl --context "$context" delete generic.addons.drycc.cc/generic-sample \
+kubectl --context "$context" delete generic.addons.drycc.dev/generic-sample \
   -n "$app_namespace" --wait=true --timeout=5m >/dev/null
-kubectl --context "$context" delete valkey.addons.drycc.cc/valkey-sample \
+kubectl --context "$context" delete valkey.addons.drycc.dev/valkey-sample \
   -n "$app_namespace" --wait=true --timeout=5m >/dev/null
 for release in generic-sample valkey-sample; do
   kubectl --context "$context" wait --for=delete --timeout=5m \

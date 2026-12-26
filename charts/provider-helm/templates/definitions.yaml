@@ -9,19 +9,19 @@
 apiVersion: apiextensions.crossplane.io/v2
 kind: CompositeResourceDefinition
 metadata:
-  name: {{ $values.plural }}.addons.drycc.cc
+  name: {{ $values.plural }}.addons.drycc.dev
   labels:
     app.kubernetes.io/name: {{ $addonName }}
     app.kubernetes.io/component: crossplane-xrd
     app.kubernetes.io/instance: drycc-addons-provider-helm
 spec:
-  group: addons.drycc.cc
+  group: addons.drycc.dev
   scope: Namespaced
   names:
     kind: {{ $values.kind }}
     plural: {{ $values.plural }}
   defaultCompositionRef:
-    name: {{ $addonName }}.addons.drycc.cc
+    name: {{ $addonName }}.addons.drycc.dev
   versions:
     - name: v1
       served: true

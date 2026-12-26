@@ -10,14 +10,14 @@
 apiVersion: apiextensions.crossplane.io/v1
 kind: Composition
 metadata:
-  name: {{ $addonName }}.addons.drycc.cc
+  name: {{ $addonName }}.addons.drycc.dev
   labels:
     app.kubernetes.io/name: {{ $addonName }}
     app.kubernetes.io/component: crossplane-composition
 spec:
   mode: Pipeline
   compositeTypeRef:
-    apiVersion: addons.drycc.cc/v1
+    apiVersion: addons.drycc.dev/v1
     kind: {{ $values.kind }}
   pipeline:
     - step: patch-and-transform

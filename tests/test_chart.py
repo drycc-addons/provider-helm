@@ -73,11 +73,11 @@ class CatalogRenderTest(unittest.TestCase):
             with self.subTest(addon=addon):
                 target = classes[addon]["spec"]["targetResource"]
                 self.assertEqual(target, {
-                    "apiVersion": "addons.drycc.cc/v1",
+                    "apiVersion": "addons.drycc.dev/v1",
                     "kind": kind,
                     "plural": plural,
                 })
-                xrd = one(resources, "CompositeResourceDefinition", f"{plural}.addons.drycc.cc")
+                xrd = one(resources, "CompositeResourceDefinition", f"{plural}.addons.drycc.dev")
                 self.assertEqual(xrd["spec"]["scope"], "Namespaced")
                 self.assertEqual(xrd["metadata"]["labels"], {
                     "app.kubernetes.io/name": addon,
@@ -87,7 +87,7 @@ class CatalogRenderTest(unittest.TestCase):
                 self.assertEqual(xrd["spec"]["names"], {"kind": kind, "plural": plural})
                 composition_name = compositions[kind]["metadata"]["name"]
                 self.assertEqual(xrd["spec"]["defaultCompositionRef"]["name"], composition_name)
-                self.assertEqual(compositions[kind]["spec"]["compositeTypeRef"]["apiVersion"], "addons.drycc.cc/v1")
+                self.assertEqual(compositions[kind]["spec"]["compositeTypeRef"]["apiVersion"], "addons.drycc.dev/v1")
 
     def test_compositions_use_the_unified_chart_and_reserved_merge_order(self):
         repository = "oci://registry.example/drycc-addons/charts"
